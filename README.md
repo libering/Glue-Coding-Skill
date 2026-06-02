@@ -57,3 +57,4 @@ If you installed the skill globally, activate it in your AI tool by:
 ## 📜 License
 
 MIT
+# Glue-Coding-Skill
