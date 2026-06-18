@@ -106,18 +106,148 @@ export async function processEventIdempotent(eventId: string, processor: () => P
 }
 ```
 
-### Python (Simple Set Example - single instance only)
+### Python (Redis Example)
 ```python
-processed_events = set()
+import redis
+
+# Initialize Redis client (usually from a shared connection pool)
+redis_client = redis.Redis(host='localhost', port=6379, db=0)
 
 def process_event_idempotent(event_id: str, processor_func):
-    if event_id in processed_events:
+    # Try to set the key. nx=True ensures it only sets if it doesn't exist.
+    # ex=86400 sets an expiration of 24 hours.
+    acquired = redis_client.set(f"processed_event:{event_id}", "1", nx=True, ex=86400)
+    
+    if not acquired:
         print(f"Event {event_id} already processed. Skipping.")
         return
         
     try:
         processor_func()
-        processed_events.add(event_id)
     except Exception as e:
+        # If processing fails, remove the key so it can be retried
+        redis_client.delete(f"processed_event:{event_id}")
         raise e
 ```
+
+---
+
+## 3. Sensitive Data Redaction / PII Masking (敏感數據與隱私遮蔽)
+Prevents sensitive customer data (PII) and credentials from leaking into application logs or third-party monitoring platforms.
+
+### TypeScript (Redaction Utility)
+```typescript
+export function redactSensitiveData(obj: any, sensitiveKeys = ['password', 'token', 'authorization', 'cookie', 'credit_card', 'cvv']): any {
+  if (obj === null || obj === undefined) return obj;
+  if (typeof obj !== 'object') return obj;
+  
+  if (Array.isArray(obj)) {
+    return obj.map(item => redactSensitiveData(item, sensitiveKeys));
+  }
+  
+  const redacted: any = {};
+  for (const key of Object.keys(obj)) {
+    const lowerKey = key.toLowerCase();
+    if (sensitiveKeys.some(sk => lowerKey.includes(sk))) {
+      redacted[key] = '[REDACTED]';
+    } else if (typeof obj[key] === 'object') {
+      redacted[key] = redactSensitiveData(obj[key], sensitiveKeys);
+    } else {
+      redacted[key] = obj[key];
+    }
+  }
+  return redacted;
+}
+
+// ❌ BAD: Logging raw payloads directly
+// console.log('Received raw webhook payload:', rawPayload)
+
+// ✅ GOOD: Always redact before logging
+// console.log('Received webhook payload:', redactSensitiveData(rawPayload))
+```
+
+### Python (Redaction Utility)
+```python
+from typing import Any, List, Set
+
+def redact_sensitive_data(data: Any, sensitive_keys: Set[str] = None) -> Any:
+    if sensitive_keys is None:
+        sensitive_keys = {'password', 'token', 'authorization', 'cookie', 'credit_card', 'cvv'}
+        
+    if data is None:
+        return None
+    if isinstance(data, list):
+        return [redact_sensitive_data(item, sensitive_keys) for item in data]
+    if isinstance(data, dict):
+        redacted = {}
+        for key, value in data.items():
+            lower_key = key.lower()
+            if any(sk in lower_key for sk in sensitive_keys):
+                redacted[key] = '[REDACTED]'
+            elif isinstance(value, (dict, list)):
+                redacted[key] = redact_sensitive_data(value, sensitive_keys)
+            else:
+                redacted[key] = value
+        return redacted
+    return data
+```
+
+---
+
+## 4. Software License Compliance (軟體授權合規與隔離模式)
+Ensure all components, packages, and code snippets used in the glue layer comply with commercial licensing policies. Prevent copyleft contamination in proprietary repositories.
+確保在膠水層中使用的所有組件、套件與代碼片段均符合商業授權規範，防止傳染性開源協議（Copyleft）污染企業專有的代碼庫。
+
+### 4.1 Permissive License Selection (優先選擇寬鬆授權)
+* **Permitted (允許的授權)**: MIT, Apache 2.0, BSD-2-Clause, BSD-3-Clause.
+* **Prohibited (禁止的授權)**: GPL v2/v3, AGPL, CC BY-SA (適用於代碼片段).
+* **Restricted (受限的授權)**: LGPL (僅在採用動態連結且不修改原庫的情況下使用，須法務審查).
+
+### 4.2 Compliance Scanning in CI/CD (CI/CD 合規性掃描)
+Integrate License scanning tools to automatically block copyleft dependencies in the integration pipeline.
+在整合管道中引入授權掃描工具，自動攔截具傳染性的開源依賴。
+* **npm**: Use `license-checker` or `pnpm licenses list`.
+* **Python**: Use `pip-licenses`.
+* **CI Tools**: FOSSA, Snyk, or LicenseFinder.
+
+### 4.3 Architectural Isolation for Copyleft Components (傳染性組件的架構隔離)
+If using a copyleft component is unavoidable, isolate it behind network or process boundaries to block license propagation.
+若必須使用具傳染性的開源組件，請將其隔離在網絡或進程邊界之外，阻斷授權協議的傳染。
+
+* **❌ BAD (錯誤做法)**: Importing a GPL library directly into a commercial app or statically linking it.
+  直接在商業應用程式中 `import` GPL 函式庫或進行靜態連結。
+* **✅ GOOD (正確做法)**: Running the GPL component as a separate process (CLI invocation) or deploying it as a microservice, communicating via REST API, gRPC, or Message Queue.
+  將 GPL 組件作為獨立進程運行（命令列呼叫），或將其部署為獨立微服務，透過 REST API、gRPC 或消息佇列進行通訊。
+
+> ⚠️ **LEGAL LIMITATION WARNING (法律局限性警告)**:
+> Process/network isolation is NOT a guaranteed legal shield. According to the Free Software Foundation (FSF), if two components are tightly data-coupled and cannot operate independently, they may still be considered a "single program" under GPL — even when communicating via RPC or REST API. **Always consult legal counsel before relying on architectural isolation for copyleft compliance.** This is especially critical for AGPL-3.0, whose Section 13 extends copyleft obligations to remote network interaction (SaaS).
+>
+> 進程/網絡隔離並非萬靈丹。根據 FSF 的解釋，如果兩個組件存在緊密數據耦合且無法獨立運作，即使透過 RPC 或 REST 通訊，仍可能被判定為「單一程式」從而觸發 GPL 傳染。**在依賴架構隔離進行合規之前，務必諮詢法務。** 對於 AGPL-3.0 尤需警惕，其第 13 條將傳染義務延伸至遠端網絡交互（SaaS）。
+
+---
+
+### 4.4 Supply Chain Security (供應鏈安全門禁)
+Glue coding inherently increases the dependency tree. You MUST implement supply chain defenses to prevent dependency poisoning, typosquatting, and transitive vulnerability exposure.
+膠水編程天然會增加依賴樹的深度。必須實施供應鏈防禦措施，以防止依賴投毒、名稱仿冒（Typosquatting）和傳遞性漏洞暴露。
+
+#### 4.4.1 Dependency Lock Files (依賴鎖定)
+* **ALWAYS** commit lock files (`package-lock.json`, `pnpm-lock.yaml`, `poetry.lock`, `Pipfile.lock`).
+* **ALWAYS** use deterministic install commands in CI (`npm ci`, `pip install --require-hashes`).
+
+#### 4.4.2 Vulnerability Scanning (漏洞掃描)
+Integrate vulnerability scanning into CI/CD:
+* `npm audit` / `pnpm audit` (Node.js)
+* `pip-audit` / `safety check` (Python)
+* `govulncheck` (Go)
+* **CI Tools**: Snyk, Dependabot, or Trivy.
+
+#### 4.4.3 Community Reputation Check (社群信譽檢查)
+Before adopting ANY new dependency, verify:
+1. **Maintenance Activity**: Active commits within the last 6 months; responsive issue triage.
+2. **Security Track Record**: No unpatched critical/high CVEs; fast vulnerability response time.
+3. **Community Adoption**: Meaningful download counts and GitHub stars; used by known production systems.
+4. **Organizational Backing**: Prefer projects maintained by reputable organizations (Apache, CNCF, Google, Microsoft, etc.) or with OpenSSF Scorecard scores ≥ 6.
+5. **Dependency Depth**: Avoid libraries that themselves pull in excessive transitive dependencies.
+
+👉 **Full evaluation matrix:** See `dependency-evaluation.md`.
+
