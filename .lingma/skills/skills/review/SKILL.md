@@ -33,8 +33,12 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Anything in the repo that documents how code should be written. Common locations:
+Anything in the repo that documents how code (or *this repo's skills themselves*) should be written. Common locations:
 
+- **Skill-iteration standards (this repo's specific convention):**
+  - `references/skill-iteration-rubric.md` — the per-axis scorecard + Red Flags + Gates used to evaluate every skill iteration. **Always include this file when reviewing a skill's own iteration.**
+  - `handoverbook.md` — version changelog; the score from the rubric is logged here per release. Read it to confirm the iteration under review has its Iteration Score block recorded.
+  - `.lingma/skills/skills/writing-skills/SKILL.md` — the TDD-based authoring methodology (Iron Law, SDO, structure template). Treat its MUST/MUST NOT rules as standards when reviewing skill content.
 - `CLAUDE.md`, `AGENTS.md`
 - `CONTRIBUTING.md`
 - `CONTEXT.md`, `CONTEXT-MAP.md`, per-context `CONTEXT.md` files
@@ -42,7 +46,7 @@ Anything in the repo that documents how code should be written. Common locations
 - `.editorconfig`, `eslint.config.*`, `biome.json`, `prettier.config.*`, `tsconfig.json` (machine-enforced standards — note them but don't re-check what tooling already checks)
 - Any `STYLE.md`, `STANDARDS.md`, `STYLEGUIDE.md`, or similar at the repo root or under `docs/`
 
-Collect the list of files. The **Standards** sub-agent will read them.
+Collect the list of files. The **Standards** sub-agent will read them. **When the diff touches any `SKILL.md` or `references/*.md`, treat `references/skill-iteration-rubric.md` as the authoritative standards document and score the iteration per its axes.**
 
 ### 4. Spawn both sub-agents in parallel
 
