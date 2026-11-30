@@ -76,11 +76,48 @@ def verify_event(event: dict, secret: str, max_age_ms: int = 300000) -> bool:
 
 ## 2. Idempotency Check (幂等性检查)
 Prevents duplicate processing of the same event/message. This is MANDATORY for message queues (Kafka, RabbitMQ, SQS) and Webhooks.
-防止对同一事件/消息进行重复处理。对于消息队列和 Webhook，此项为强制要求。
+防止对同一事件/消息进行重複處理。對於消息隊列和 Webhook，此項為強制要求。
 
 > **CRITICAL:** Event/Message consumers must always verify the `eventId` has not been processed before executing business logic.
+> **NEVER** use timestamps (`Date.now()`, `time.time()`) or random values to generate idempotency keys, as they will differ on retry. If the caller does not provide an explicit request ID / idempotency key, generate a deterministic key by hashing the logical operation and request payload.
+> **注意：** 絕不使用時間戳或隨機值來生成冪等鍵，因為這在重試時會失效。若調用方未提供明確的請求 ID，請通過對邏輯操作和請求載荷進行確定性哈希來生成冪等鍵。
 
-### TypeScript (Redis Example)
+### 2.1 Deterministic Key Generation (確定性鍵生成)
+
+#### TypeScript Example
+```typescript
+import crypto from 'crypto';
+
+export function generateIdempotencyKey(operationName: string, payload: Record<string, any>): string {
+  // Sort keys to ensure consistent serialization
+  const sortedPayload = Object.keys(payload)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = payload[key];
+      return acc;
+    }, {} as Record<string, any>);
+
+  const serialized = JSON.stringify(sortedPayload);
+  const hash = crypto.createHash('sha256').update(serialized).digest('hex');
+  return `idempotency:${operationName}:${hash}`;
+}
+```
+
+#### Python Example
+```python
+import hashlib
+import json
+
+def generate_idempotency_key(operation_name: str, payload: dict) -> str:
+    # Sort keys to ensure deterministic serialization
+    serialized = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+    payload_hash = hashlib.sha256(serialized.encode('utf-8')).hexdigest()
+    return f"idempotency:{operation_name}:{payload_hash}"
+```
+
+### 2.2 Redis Storage & Locking (Redis 儲存與鎖)
+
+#### TypeScript Example
 ```typescript
 import { createClient } from 'redis'
 
@@ -106,7 +143,7 @@ export async function processEventIdempotent(eventId: string, processor: () => P
 }
 ```
 
-### Python (Redis Example)
+#### Python Example
 ```python
 import redis
 

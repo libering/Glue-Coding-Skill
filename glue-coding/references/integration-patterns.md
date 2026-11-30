@@ -189,26 +189,85 @@ def check_rate_limit(key: str, limit: int, window_seconds: int) -> bool:
 ---
 
 ## 4. Circuit Breaker / Facade Fallback (断路器与网关降级)
-When an upstream service is down, fail fast and return a fallback rather than hanging the system.
+When an upstream service is down, fail fast and return a fallback rather than hanging the system. Use industry-standard libraries like `opossum` (TypeScript) and `pybreaker` (Python).
 
-### TypeScript (Simple Timeout & Fallback)
+### TypeScript (using `opossum`)
 ```typescript
-async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  const timeout = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error('Timeout exceeded')), ms)
-  );
-  return Promise.race([promise, timeout]);
-}
+import CircuitBreaker from 'opossum';
+import { adaptAndFetchUser, GraphQLUser } from './rest-to-graphql-adapter';
 
-export async function secureFacade(userId: string) {
+// Circuit Breaker configuration
+const options = {
+  timeout: 5000,               // Connect/read timeout: fail fast after 5s
+  errorThresholdPercentage: 50, // Open circuit if 50% of requests fail
+  resetTimeout: 10000          // Try to close circuit after 10s (half-open state)
+};
+
+// Instantiate breaker wrapping the integration function
+const breaker = new CircuitBreaker(adaptAndFetchUser, options);
+
+// Define fallback behavior for when circuit is OPEN or execution fails
+breaker.fallback((userId: string) => {
+  console.warn(`[Circuit Breaker] Fallback triggered for user ${userId}. Returning cached/default data.`);
+  return {
+    id: userId,
+    email: 'fallback-cached@example.com',
+    createdAt: '1970-01-01'
+  };
+});
+
+// Expose safe facade for consumers
+export async function secureFacade(userId: string): Promise<{ success: boolean; data: GraphQLUser }> {
   try {
-    // Fail fast after 5 seconds
-    const data = await withTimeout(adaptAndFetchUser(userId), 5000);
+    const data = await breaker.fire(userId);
     return { success: true, data };
   } catch (error) {
-    console.error('Facade integration failed, using fallback:', error);
-    // Graceful degradation (优雅降级)
-    return { success: false, data: { status: 'cached_or_default' } };
+    // If the circuit is open or fallback failed, handle gracefully
+    console.error(`[Facade] Integration failed completely for user ${userId}:`, error);
+    throw error;
   }
 }
+```
+
+### Python (using `pybreaker`)
+```python
+import pybreaker
+import requests
+from pydantic import BaseModel
+
+# Initialize Circuit Breaker
+# Opens after 5 consecutive failures, and enters half-open state after 30 seconds
+api_breaker = pybreaker.CircuitBreaker(fail_max=5, reset_timeout=30)
+
+class GraphQLUser(BaseModel):
+    id: str
+    email: str
+    createdAt: str
+
+# Wrap external call function with breaker decorator
+@api_breaker
+def fetch_upstream_user_raw(user_id: str) -> dict:
+    response = requests.get(f"https://api.upstream.com/users/{user_id}", timeout=5.0)
+    response.raise_for_status()
+    return response.json()
+
+# Secure Facade with fallback
+def secure_facade(user_id: str) -> GraphQLUser:
+    try:
+        raw_data = fetch_upstream_user_raw(user_id)
+        return GraphQLUser(
+            id=str(raw_data["user_id"]),
+            email=raw_data["email_address"],
+            createdAt=raw_data["created_at"]
+        )
+    except pybreaker.CircuitBreakerError:
+        print(f"[Circuit Breaker] Circuit is OPEN for user {user_id}. Returning fallback.")
+        return GraphQLUser(
+            id=user_id,
+            email="fallback-cached@example.com",
+            createdAt="1970-01-01"
+        )
+    except Exception as e:
+        print(f"[Facade] Unexpected error: {e}")
+        raise e
 ```

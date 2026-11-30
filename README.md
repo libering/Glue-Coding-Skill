@@ -1,37 +1,87 @@
-# 🔗 Glue Coding Skill v2.0
+# 🔗 Glue Coding Skill v2.4
 
 > **"Almost entirely reuse mature open-source components, and combine them into a complete system with a minimal amount of glue code."**
 > **"尽可能复用成熟的开源组件，通过极少量的胶水代码将它们组合成完整的系统。"**
 
-A skill for AI agents to act as **systems integrators**, emphasizing "connecting" over "creating" when building software. It fully supports Cursor's modern `.mdc` format, `.clinerules`, and `.windsurfrules`.
+A skill for AI agents to act as **systems integrators**, emphasizing "connecting" over "creating" when building software.
 
 ---
 
-## 🆕 What's New in v2.0
+## 📦 Canonical Package
 
-- 🛡️ **Supply Chain Security Gate**: Prevents dependency poisoning, typosquatting, and transitive vulnerability exposure via lock files, vulnerability scanning, and community reputation checks.
-- 📊 **Community Reputation Metrics**: AI must verify maintenance activity, security track record, community adoption, and organizational backing before recommending any library.
-- 🔍 **AI Transparency Rule**: AI must show the library's license type, core API signatures, and key code snippets to the user before integration — no more black-box dependencies.
-- 📐 **Build vs. Buy Boundary**: Explicit rules preventing unnecessary dependency adoption for trivial functionality (< 50 lines of stdlib-equivalent logic).
-- ⚖️ **AGPL/GPL Legal Limitation Warning**: Updated license compliance section with FSF legal dispute context — process/network isolation is NOT a guaranteed legal shield.
-- 🤝 **Ponytail Companion Recommendation**: [Ponytail](https://github.com/DietrichGebert/ponytail) is recommended as a companion skill to keep the glue layer minimal and avoid over-engineering.
+`glue-coding/SKILL.md` is the **only** manually maintained runtime skill source. All installer outputs derive from this canonical package. The deprecated root `skill.md` has been removed — this is a **breaking change** for consumers referencing the old path.
+
+```text
+glue-coding/
+├── SKILL.md                            # Canonical skill source (v2.4)
+└── references/
+    ├── dependency-evaluation.md        # Reputation scorecard, Build vs. Buy matrix
+    ├── integration-patterns.md         # Resilience: retry, adapter, circuit breaker
+    └── security-patterns.md            # Signatures, idempotency, PII, license
+```
+
+### Runtime References vs. Governance
+
+| Category | Path | Installed with skill? |
+|---|---|---|
+| Runtime reference | `glue-coding/references/*.md` | Yes — shipped to all destinations |
+| Governance | `references/skill-iteration-rubric.md` | No — repository-only iteration tooling |
 
 ---
 
-## ⚡ Quick Install
+## ⚡ Installation Destinations
 
-The installation script automatically detects if you are in a project directory. 
-**If run in a project root**, it will install the skill locally (`.cursor/rules/glue-coding.mdc`, `.clinerules`, `.windsurfrules`). 
-**If run elsewhere**, it falls back to global installation.
+### Global — Nested Package
 
-### Linux / macOS (Bash)
+Installers copy the complete canonical package into each supported Agent Skills directory:
+
+```text
+<skills-directory>/glue-coding/
+├── SKILL.md
+└── references/
+    ├── dependency-evaluation.md
+    ├── integration-patterns.md
+    └── security-patterns.md
+```
+
+### Project — Legacy Adapters
+
+When run inside a project root, installers generate runtime-specific adapters:
+
+| Runtime | Destination | Notes |
+|---|---|---|
+| Cursor | `.cursor/rules/glue-coding.mdc` | Cursor-specific frontmatter (`globs`, `alwaysApply`) |
+| Cline / Roo Code | `.clinerules` | Managed block (preserves surrounding content) |
+| Windsurf | `.windsurfrules` | Managed block (preserves surrounding content) |
+| References | `.glue-coding/references/` | Project-local runtime references |
+
+Managed blocks use stable markers:
+```text
+# >>> glue-coding managed >>>
+...
+# <<< glue-coding managed <<<
+```
+
+### Quick Install Commands
+
+**Linux / macOS (Bash)**
 ```bash
 curl -sSL https://raw.githubusercontent.com/libering/glue-coding-skill/main/install.sh | bash
 ```
 
-### Windows (PowerShell)
+**Windows (PowerShell)**
 ```powershell
 irm https://raw.githubusercontent.com/libering/glue-coding-skill/main/install.ps1 | iex
+```
+
+---
+
+## 🤝 Ponytail Companion
+
+**[Ponytail](https://github.com/DietrichGebert/ponytail)** — After Glue Coding selects the right external libraries, Ponytail ensures the glue code itself stays minimal and avoids over-engineering.
+
+```
+User Intent → [Glue Coding: find the right wheels] → [Ponytail: keep the pipes thin] → Production-safe Code
 ```
 
 ---
@@ -47,47 +97,58 @@ This skill guides AI agents to:
 - ✅ **Immutability**: Never modify upstream third-party code.
 - ✅ **Supply Chain Safety**: Evaluate dependency health via Community Reputation Scorecard before adoption.
 - ✅ **Transparency**: Show library license, API signatures, and code details to user before integration.
-- ✅ **License Compliance**: Enforce Permissive-only licenses (MIT, Apache 2.0, BSD) with legal-aware copyleft isolation guidance.
-
-### 🤝 Recommended Companion Skill
-
-**[Ponytail](https://github.com/DietrichGebert/ponytail)** — After Glue Coding selects the right external libraries, Ponytail ensures the glue code itself stays minimal and avoids over-engineering. Together they form a dual-filter pipeline:
-
-```
-User Intent → [Glue Coding: find the right wheels] → [Ponytail: keep the pipes thin] → Production-safe Code
-```
+- ✅ **License Compliance**: Enforce Permissive-only licenses (MIT, Apache 2.0, BSD).
 
 ---
 
-## 📖 Usage
+## 🔄 Iteration Workflow
 
-### Project-Level Installation (Recommended)
-By running the install script in your project root, the AI will automatically load the rules when editing integration-related files (via Glob matching). 
-No manual activation is required for:
-- Cursor (`.cursor/rules/*.mdc`)
-- Cline / Roo Code (`.clinerules`)
-- Windsurf (`.windsurfrules`)
+Every change to `glue-coding/SKILL.md` or `glue-coding/references/*.md` is an *iteration* and must be scored before release.
 
-### Global Installation
-If you installed the skill globally, activate it in your AI tool by:
-1. **Mentioning keywords**: "use glue coding approach", "apply glue coding pattern"
-2. **Linking the skill file**: `@glue-coding` or `@skill.md`
-3. **Direct reference**: "follow the glue coding skill guidelines"
+1. **Pin the fixed point** — pick the last release tag (e.g. `v2.4`) as the comparison base.
+2. **Run the `review` skill** at `.lingma/skills/skills/review/SKILL.md` — dispatches Standards + Spec sub-agents.
+3. **Fill the rubric** — assign 0–5 to each of the 7 axes (A1–A7) using `references/skill-iteration-rubric.md`.
+4. **Determine the gate**: READY (all ≥4, no Red Flag) / NEEDS WORK (any 2–3) / BLOCKED (any ≤1 or Red Flag).
+5. **Log the score** — append to `handoverbook.md`.
+6. **Bump version consistently** — `SKILL.md` frontmatter, README title, and handoverbook heading must match.
+
+---
+
+## ✅ Validation Status
+
+| Check | Status | Notes |
+|---|---|---|
+| Canonical package structure | ✅ | `test/validate-canonical-package.ps1` |
+| Local installer (PowerShell) | ✅ | `test/installer-smoke.ps1` |
+| Discovery (runtime detection) | ❌ | Not executed — requires live Agent Skills runtime |
+| Behavior (cross-model quality) | ❌ | Not executed — requires evaluation harness |
+| Remote install (network fetch) | ❌ | Not executed — requires network access |
 
 ---
 
 ## 📂 File Structure
 
-```
+```text
 glue-coding-skill/
-├── skill.md                           # Core skill instructions (v2.0)
+├── glue-coding/
+│   ├── SKILL.md                        # Canonical skill source (v2.4)
+│   └── references/
+│       ├── dependency-evaluation.md
+│       ├── integration-patterns.md
+│       └── security-patterns.md
 ├── references/
-│   ├── security-patterns.md           # Security: signatures, idempotency, PII, license, supply chain
-│   ├── integration-patterns.md        # Resilience: retry, adapter, rate-limit, circuit breaker
-│   └── dependency-evaluation.md       # NEW: Reputation scorecard, Build vs. Buy matrix, transparency checklist
-├── install.sh                         # Bash installer
-├── install.ps1                        # PowerShell installer
-└── README.md                          # This file
+│   └── skill-iteration-rubric.md       # Governance only (not installed)
+├── test/
+│   ├── validate-canonical-package.ps1  # Structural conformance validator
+│   └── installer-smoke.ps1            # Isolated installer behavior smoke test
+├── install.ps1                         # PowerShell installer
+├── install.sh                          # Bash installer
+├── README.md                           # This file
+├── handoverbook.md                     # Evidence and iteration score log
+└── .lingma/skills/skills/              # Iteration tool skills
+    ├── review/SKILL.md
+    ├── writing-skills/
+    └── find-skills/
 ```
 
 ---

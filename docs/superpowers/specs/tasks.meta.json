@@ -1,0 +1,202 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create and run the canonical package validator against the pre-migration tree": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940447
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525955163
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526100870
+      }
+    ],
+    "2.1 Relocate the runtime skill into the canonical package": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940504
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526122125
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526426508
+      }
+    ],
+    "2.2 Relocate the dependency evaluation runtime reference": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940561
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526127245
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526435882
+      }
+    ],
+    "2.3 Relocate the integration patterns runtime reference": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940625
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526136966
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526446788
+      }
+    ],
+    "2.4 Relocate the security patterns runtime reference": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940715
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526147170
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526455964
+      }
+    ],
+    "3.1 Repair the PowerShell installer": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940770
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526474887
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785590870193
+      }
+    ],
+    "3.2 Repair the Bash installer": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940859
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526486378
+      },
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785590850217
+      }
+    ],
+    "3.3 Create the isolated installer smoke validator": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940915
+      },
+      {
+        "executionId": "b3d4ff42-7a94-4fd7-825f-da5d1e48fc6e",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785591760652
+      }
+    ],
+    "4.1 Update canonical package and installer guidance": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525940975
+      },
+      {
+        "executionId": "b3d4ff42-7a94-4fd7-825f-da5d1e48fc6e",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785591761447
+      }
+    ],
+    "4.2 Record the migration scope and pending validation gate": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525941030
+      },
+      {
+        "executionId": "b3d4ff42-7a94-4fd7-825f-da5d1e48fc6e",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785591762140
+      }
+    ],
+    "5.1 Run the canonical validator for the GREEN result": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525941086
+      }
+    ],
+    "5.2 Run isolated installer smoke validation": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525941141
+      }
+    ],
+    "5.3 Replace pending handover results with observed evidence": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525941201
+      }
+    ],
+    "5.4 Verify protected scope and uncommitted delivery": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785525941261
+      }
+    ],
+    "1. Establish the RED structural validation baseline": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526100927
+      }
+    ],
+    "2. Migrate the canonical package from current working-tree content": [
+      {
+        "executionId": "c784f480-56db-49a7-908c-9fc1fb003dad",
+        "chatSessionId": "sess_1f6256aa-4c71-495d-aad3-f816ac2d9dda",
+        "timestamp": 1785526456062
+      }
+    ]
+  }
+}
