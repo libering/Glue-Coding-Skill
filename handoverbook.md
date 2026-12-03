@@ -131,6 +131,23 @@ Glue Coding Skill 是一個引導 AI 代理（Agent）作為「系統集成者�
 
 
 
+### v2.4 — 迭代評分制訂與迭代工具安裝 (2026-07-07)
+
+> 本 entry 記錄的是 **skill 迭代工具鏈與評分標準的設立**，不涉及 `skill.md` 內容本體變更（skill 內容版本號仍維持既有 v2.4）。
+
+- [x] **review SKILL 正式化 (Promote review Skill)**
+  - 將 `.lingma/skills/skills/in-progress/review/` 提升為 `.lingma/skills/skills/review/`（移除 `in-progress/` 層）。
+  - 編輯其 step 3（Identify standards sources），新增 `references/skill-iteration-rubric.md`、`handoverbook.md`、`.lingma/skills/skills/writing-skills/SKILL.md` 作為本 repo 的迭代 Standards 來源。
+- [x] **安裝迭代工具 skills (Install Iteration Tool Skills)**
+  - 拷貝 `writing-skills`（TDD 紅綠重構 + SDO + 結構模板 + Iron Law）至 `.lingma/skills/skills/writing-skills/`，含附屬檔：`anthropic-best-practices.md`、`graphviz-conventions.dot`、`persuasion-principles.md`、`render-graphs.js`、`testing-skills-with-subagents.md`、`examples/CLAUDE_MD_TESTING.md`。
+  - 拷貝 `find-skills`（`npx skills find/add` 外部 skill 發現）至 `.lingma/skills/skills/find-skills/`。
+- [x] **制訂迭代評分標準 (Skill Iteration Rubric)**
+  - 新增 `references/skill-iteration-rubric.md`，含 7 軸 scorecard（A1 Frontmatter & SDO / A2 結構完整性 / A3 可執行性 / A4 TDD 紀律 / A5 迭代衛生 / A6 Token 效率 / A7 Spec 合規）、Red Flags R1–R7、自評核對表、READY/NEEDS WORK/BLOCKED 三閘。
+- [x] **handoverbook 與 README 串接**
+  - 本 section 頂部嵌入本段即為 *Iteration Score* 區塊首次示範（其完整填寫見下方表格）。
+  - `README.md` 新增 *Iteration Workflow* 小節。
+
+#### Iteration Score / 迭代評分 — v2.4 (工具鏈設立)
 | Axis | Score | Evidence / 證據 |
 |---|---|---|
 | A1 Frontmatter & SDO   | 5/5 | 三個 skill frontmatter 均通過 spec 檢查；`review` description 已含「Use when」；`writing-skills`/`find-skills` 為原樣拷貝 |
