@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# glue-code — Bash 命令列封裝 for Glue Coding Skill
+# Usage: ./glue-code install [project-root] | ./glue-code validate | ./glue-code version
+# Philosophy: 參數分發與錯誤包裝而已；核心邏輯委派給既有 installer / validator。
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+    cat >&2 <<'EOF'
+glue-code — Glue Coding Skill CLI (thin wrapper)
+
+Commands:
+  install     Install glue-coding adapters into a project
+  validate    Validate canonical package structure
+  version     Show skill version
+
+Examples:
+  glue-code install                       # interactive prompt for project root
+  glue-code install /path/to/myapp        # direct invocation
+  glue-code validate                      # run canonical package validator
+  glue-code version                       # show version from SKILL.md
+EOF
+}
+
+read_version() {
+    if [[ -f "$SCRIPT_DIR/glue-coding/SKILL.md" ]]; then
+        sed -n 's/^[[:space:]]*version:[[:space:]]*"\([^"]*\)".*/\1/p' \
+            "$SCRIPT_DIR/glue-coding/SKILL.md" | head -n1
+    else
+        echo "unknown"
+    fi
+}
+
+ensure_project_root() {
+    local root="$1"
+    if [[ ! -d "$root" ]]; then
+        echo "Error: Project root not found: $root" >&2
+        exit 1
+    fi
+}
+
+case "${1:-help}" in
+    help|--help|-h)
+        usage
+        exit 0
+        ;;
+    version)
+        echo "glue-coding v$(read_version)"
+        ;;
+    validate)
+        if command -v pwsh &>/dev/null; then
+            pwsh -NoProfile -File "$SCRIPT_DIR/test/validate-canonical-package.ps1"
+        else
+            echo "Error: pwsh not found; validation requires PowerShell" >&2
+            exit 1
+        fi
+        ;;
+    install)
+        project_root="${2:-}"
+        if [[ -z "$project_root" ]]; then
+            read -p "Enter project root directory (absolute path): " project_root
+        fi
+        ensure_project_root "$project_root"
+        # Mirror install.sh's project-root markers: refuse when the target does
+        # not look like a project root, because the installer would otherwise
+        # silently fall back to a GLOBAL install.
+        markers=('.git' 'package.json' 'requirements.txt' '.cursor' '.clinerules' '.windsurfrules')
+        is_project=0
+        for m in "${markers[@]}"; do
+            if [[ -e "$project_root/$m" ]]; then is_project=1; break; fi
+        done
+        if [[ "$is_project" -ne 1 ]]; then
+            echo "Error: target '$project_root' has no project markers (.git / package.json / .cursor / .clinerules / .windsurfrules). The installer would fall back to a GLOBAL install; refusing." >&2
+            exit 1
+        fi
+        # Delegate to installer from inside the target project root
+        # (install.sh detects the project root from the working directory)
+        (cd "$project_root" && bash "$SCRIPT_DIR/install.sh")
+        ;;
+    *)
+        echo "Error: Unknown command: $1" >&2
+        usage
+        exit 1
+        ;;
+esac
