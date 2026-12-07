@@ -9,6 +9,20 @@ A skill for AI agents to act as **systems integrators**, emphasizing "connecting
 
 ---
 
+## 🚀 Quick Install
+
+```bash
+npx skills add libering/glue-coding-skill
+```
+
+One command installs `glue-coding` (SKILL.md + 5 references) into your agent's skills directory — works with Claude Code, Cursor, Codex, Copilot, Windsurf, Cline, OpenCode, and 15+ more agents. Listed on [skills.sh](https://skills.sh/libering/glue-coding-skill).
+
+[![skills.sh](https://skills.sh/b/libering/glue-coding-skill)](https://skills.sh/libering/glue-coding-skill)
+
+> Maintainer note: this repo also carries internal iteration tooling (`review`, `writing-skills`, `find-skills`, `skill-creator`), marked `metadata.internal` — it is **not** installed by the command above. Opt in with `INSTALL_INTERNAL_SKILLS=1 npx skills add libering/glue-coding-skill`.
+
+---
+
 ## 📦 Canonical Package
 
 `glue-coding/SKILL.md` is the **only** manually maintained runtime skill source. All installer outputs derive from this canonical package. The deprecated root `skill.md` has been removed — this is a **breaking change** for consumers referencing the old path.
