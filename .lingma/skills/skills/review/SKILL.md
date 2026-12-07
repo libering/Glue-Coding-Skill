@@ -37,7 +37,7 @@ Anything in the repo that documents how code (or *this repo's skills themselves*
 
 - **Skill-iteration standards (this repo's specific convention):**
   - `references/skill-iteration-rubric.md` — the per-axis scorecard + Red Flags + Gates used to evaluate every skill iteration. **Always include this file when reviewing a skill's own iteration.**
-  - `handoverbook.md` — version changelog; the score from the rubric is logged here per release. Read it to confirm the iteration under review has its Iteration Score block recorded.
+  - `docs/iterations/iteration-log.md` & `CHANGELOG.md` — iteration scorecard / TDD baseline log and version changelog. Read them to confirm the iteration under review has its Iteration Score block and changelog entry recorded.
   - `.lingma/skills/skills/writing-skills/SKILL.md` — the TDD-based authoring methodology (Iron Law, SDO, structure template). Treat its MUST/MUST NOT rules as standards when reviewing skill content.
 - `CLAUDE.md`, `AGENTS.md`
 - `CONTRIBUTING.md`

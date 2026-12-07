@@ -5,6 +5,15 @@ Implement these patterns when crossing trust boundaries (Webhooks, API Gateways,
 
 ---
 
+## Contents
+
+1. Event Signature Verification
+2. Idempotency Check — 2.1 Deterministic Key Generation / 2.2 Redis Storage & Locking
+3. Sensitive Data Redaction / PII Masking
+4. Software License Compliance — 4.1 Permissive Selection / 4.2 CI/CD Scanning / 4.3 Copyleft Isolation / 4.4 Supply Chain Security
+
+---
+
 ## 1. Event Signature Verification (事件签名验证)
 Used to prevent forgery and replay attacks.
 用于防止伪造和重放攻击。
@@ -279,12 +288,5 @@ Integrate vulnerability scanning into CI/CD:
 * **CI Tools**: Snyk, Dependabot, or Trivy.
 
 #### 4.4.3 Community Reputation Check (社群信譽檢查)
-Before adopting ANY new dependency, verify:
-1. **Maintenance Activity**: Active commits within the last 6 months; responsive issue triage.
-2. **Security Track Record**: No unpatched critical/high CVEs; fast vulnerability response time.
-3. **Community Adoption**: Meaningful download counts and GitHub stars; used by known production systems.
-4. **Organizational Backing**: Prefer projects maintained by reputable organizations (Apache, CNCF, Google, Microsoft, etc.) or with OpenSSF Scorecard scores ≥ 6.
-5. **Dependency Depth**: Avoid libraries that themselves pull in excessive transitive dependencies.
-
-👉 **Full evaluation matrix:** See `dependency-evaluation.md`.
+The single canonical reputation gate — maintenance, security record, adoption, organizational backing, OpenSSF Scorecard, and dependency depth — lives in `dependency-evaluation.md` §1. Do not restate thresholds here (restated copies drift); adopt a dependency only after passing that scorecard.
 

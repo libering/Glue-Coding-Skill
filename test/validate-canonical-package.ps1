@@ -115,8 +115,8 @@ function Test-CanonicalFrontmatter {
         Add-ValidationFailure "Frontmatter description must be non-empty and begin with 'Use when'."
     }
 
-    if ((Get-MetadataVersion -Lines $frontmatter.Lines) -cne '2.4') {
-        Add-ValidationFailure "Frontmatter metadata version must equal '2.4'."
+    if ((Get-MetadataVersion -Lines $frontmatter.Lines) -cne '3.0') {
+        Add-ValidationFailure "Frontmatter metadata version must equal '3.0'."
     }
 }
 
@@ -157,7 +157,7 @@ function Invoke-CanonicalPackageValidation {
         Test-PackageLocalReferences -Content $skillContent -PackageRoot $packageRoot
     }
 
-    foreach ($fileName in @('dependency-evaluation.md', 'integration-patterns.md', 'security-patterns.md')) {
+    foreach ($fileName in @('dependency-evaluation.md', 'integration-patterns.md', 'security-patterns.md', 'mcp-integration.md', 'zh-CN.md')) {
         $referencePath = Join-Path $packageRoot "references/$fileName"
         [void](Test-NonBlankFile -LiteralPath $referencePath -Label "Runtime reference glue-coding/references/$fileName")
     }

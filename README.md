@@ -1,4 +1,4 @@
-# 🔗 Glue Coding Skill v2.4
+# 🔗 Glue Coding Skill v3.0
 
 > **"Almost entirely reuse mature open-source components, and combine them into a complete system with a minimal amount of glue code."**
 > **"尽可能复用成熟的开源组件，通过极少量的胶水代码将它们组合成完整的系统。"**
@@ -13,11 +13,13 @@ A skill for AI agents to act as **systems integrators**, emphasizing "connecting
 
 ```text
 glue-coding/
-├── SKILL.md                            # Canonical skill source (v2.4)
+├── SKILL.md                            # Canonical skill source (v3.0)
 └── references/
     ├── dependency-evaluation.md        # Reputation scorecard, Build vs. Buy matrix
     ├── integration-patterns.md         # Resilience: retry, adapter, circuit breaker
-    └── security-patterns.md            # Signatures, idempotency, PII, license
+    ├── security-patterns.md            # Signatures, idempotency, PII, license
+    ├── mcp-integration.md              # NEW in 3.0: MCP schemas, error contracts, auth
+    └── zh-CN.md                        # NEW in 3.0: Chinese companion summary
 ```
 
 ### Runtime References vs. Governance
@@ -109,8 +111,8 @@ Every change to `glue-coding/SKILL.md` or `glue-coding/references/*.md` is an *i
 2. **Run the `review` skill** at `.lingma/skills/skills/review/SKILL.md` — dispatches Standards + Spec sub-agents.
 3. **Fill the rubric** — assign 0–5 to each of the 7 axes (A1–A7) using `references/skill-iteration-rubric.md`.
 4. **Determine the gate**: READY (all ≥4, no Red Flag) / NEEDS WORK (any 2–3) / BLOCKED (any ≤1 or Red Flag).
-5. **Log the score** — append to `handoverbook.md`.
-6. **Bump version consistently** — `SKILL.md` frontmatter, README title, and handoverbook heading must match.
+5. **Log the score** — append the scorecard & TDD evidence to `docs/iterations/iteration-log.md` and release notes to `CHANGELOG.md`.
+6. **Bump version consistently** — `glue-coding/SKILL.md` frontmatter, `README.md` title, and `CHANGELOG.md` entry must match.
 
 ---
 
@@ -131,11 +133,13 @@ Every change to `glue-coding/SKILL.md` or `glue-coding/references/*.md` is an *i
 ```text
 glue-coding-skill/
 ├── glue-coding/
-│   ├── SKILL.md                        # Canonical skill source (v2.4)
+│   ├── SKILL.md                        # Canonical skill source (v3.0)
 │   └── references/
 │       ├── dependency-evaluation.md
 │       ├── integration-patterns.md
-│       └── security-patterns.md
+│       ├── security-patterns.md
+│       ├── mcp-integration.md           # NEW in 3.0
+│       └── zh-CN.md                     # NEW in 3.0
 ├── references/
 │   └── skill-iteration-rubric.md       # Governance only (not installed)
 ├── test/
@@ -144,7 +148,9 @@ glue-coding-skill/
 ├── install.ps1                         # PowerShell installer
 ├── install.sh                          # Bash installer
 ├── README.md                           # This file
-├── handoverbook.md                     # Evidence and iteration score log
+├── CHANGELOG.md                          # Version release history
+├── docs/
+│   └── iterations/iteration-log.md       # Evidence and iteration score log
 └── .lingma/skills/skills/              # Iteration tool skills
     ├── review/SKILL.md
     ├── writing-skills/

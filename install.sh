@@ -11,11 +11,15 @@ REQUIRED_ASSETS=(
   "glue-coding/references/dependency-evaluation.md"
   "glue-coding/references/integration-patterns.md"
   "glue-coding/references/security-patterns.md"
+  "glue-coding/references/mcp-integration.md"
+  "glue-coding/references/zh-CN.md"
 )
 REFERENCE_FILES=(
   "dependency-evaluation.md"
   "integration-patterns.md"
   "security-patterns.md"
+  "mcp-integration.md"
+  "zh-CN.md"
 )
 START_MARKER="# >>> glue-coding managed >>>"
 END_MARKER="# <<< glue-coding managed <<<"

@@ -5,35 +5,49 @@ When writing glue code, always assume the external system will fail, timeout, re
 
 ---
 
+## Contents
+
+1. Retry with Exponential Backoff & Jitter
+2. API Adapter with Validation & Trace Propagation
+3. Distributed Rate Limiting (Redis Sliding Window)
+4. Circuit Breaker / Facade Fallback
+
+---
+
 ## 1. Retry with Exponential Backoff & Jitter (带指数退避与随机抖动的重试)
 Never fail on the first transient error. Never retry without a delay. Add randomized jitter to prevent Thundering Herd (惊群效应).
 永远不要在第一次遇到瞬时错误时就彻底失败。永远不要无延迟地重试。加入随机抖动 (Jitter) 以防止并发重试风暴。
 
-### TypeScript (using custom Jittered Retry)
+### TypeScript (using `p-retry`)
 ```typescript
-// Custom exponential backoff with full jitter
-export async function retryWithJitter<T>(
-  fn: () => Promise<T>,
-  retries = 3,
-  baseDelayMs = 1000,
-  maxDelayMs = 10000
-): Promise<T> {
-  try {
-    return await fn();
-  } catch (error) {
-    if (retries <= 0) throw error;
-    
-    // Full Jitter Formula: Sleep = Random(0, Min(MaxDelay, BaseDelay * 2^Attempt))
-    const attempt = 3 - retries;
-    const maxJitter = Math.min(maxDelayMs, baseDelayMs * Math.pow(2, attempt));
-    const jitteredDelay = Math.random() * maxJitter;
-    
-    console.warn(`Attempt failed. Retrying in ${Math.round(jitteredDelay)}ms...`);
-    await new Promise(resolve => setTimeout(resolve, jitteredDelay));
-    return retryWithJitter(fn, retries - 1, baseDelayMs, maxDelayMs);
-  }
+import pRetry from "p-retry";
+
+// p-retry spaces attempts with randomized exponential backoff (jitter built in)
+export async function fetchExternalData(): Promise<unknown> {
+  return pRetry(
+    async () => {
+      const response = await fetch("https://api.example.com/data");
+      if (response.status >= 500 || response.status === 429) {
+        throw new Error(`Upstream unavailable: HTTP ${response.status}`);
+      }
+      return response.json();
+    },
+    {
+      retries: 3,
+      minTimeout: 1000,
+      maxTimeout: 10000,
+      factor: 2,
+      onFailedAttempt: (error) => {
+        console.warn(
+          `Attempt ${error.attemptNumber} failed. ${error.retriesLeft} retries left.`
+        );
+      },
+    }
+  );
 }
 ```
+
+> Rule: never hand-roll retry/jitter loops when a maintained library exists — the skill's own MUST NOT applies to these examples too.
 
 ### Python (using `tenacity`)
 ```python
@@ -129,6 +143,8 @@ def fetch_and_adapt_user(user_id: str) -> InternalUser:
 
 ## 3. Distributed Rate Limiting (Redis Sliding Window) (分散式限流 - Redis 滑動窗口)
 Prevent hitting downstream API rate limits (HTTP 429) across a stateless cluster by enforcing limits before making external requests.
+
+> Prefer a maintained library first (e.g. `rate-limiter-flexible` for TS/JS, `limits` for Python) — the hand-rolled pattern below is only for stacks with no maintained limiter available, and must go through the Deviation Protocol in `SKILL.md`.
 
 ### TypeScript (Redis-based Rate Limiter)
 ```typescript

@@ -88,7 +88,7 @@ function Assert-ExactlyOneManagedBlock {
 
 function Assert-ReferencesComplete {
     $refDir = Join-Path $script:ProjectRoot '.glue-coding' 'references'
-    foreach ($name in @('dependency-evaluation.md','integration-patterns.md','security-patterns.md')) {
+    foreach ($name in @('dependency-evaluation.md','integration-patterns.md','security-patterns.md','mcp-integration.md','zh-CN.md')) {
         $path = Join-Path $refDir $name
         Assert-FileNonEmpty -Path $path -Label "Reference $name" | Out-Null
     }

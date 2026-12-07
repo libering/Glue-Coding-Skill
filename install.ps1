@@ -19,6 +19,8 @@ function Get-RequiredAssetDefinitions {
     [pscustomobject]@{ RelativePath = "glue-coding/references/dependency-evaluation.md"; PackagePath = "references/dependency-evaluation.md"; IsReference = $true }
     [pscustomobject]@{ RelativePath = "glue-coding/references/integration-patterns.md"; PackagePath = "references/integration-patterns.md"; IsReference = $true }
     [pscustomobject]@{ RelativePath = "glue-coding/references/security-patterns.md"; PackagePath = "references/security-patterns.md"; IsReference = $true }
+    [pscustomobject]@{ RelativePath = "glue-coding/references/mcp-integration.md"; PackagePath = "references/mcp-integration.md"; IsReference = $true }
+    [pscustomobject]@{ RelativePath = "glue-coding/references/zh-CN.md"; PackagePath = "references/zh-CN.md"; IsReference = $true }
   )
 }
 
@@ -82,7 +84,7 @@ function Get-SkillBody {
 function Convert-ToProjectBody {
   param([string]$SkillBody)
 
-  $referenceNames = 'dependency-evaluation\.md|integration-patterns\.md|security-patterns\.md'
+  $referenceNames = 'dependency-evaluation\.md|integration-patterns\.md|security-patterns\.md|mcp-integration\.md|zh-CN\.md'
   $pattern = "(?<![A-Za-z0-9_./-])references/(?=($referenceNames))"
   return [regex]::Replace($SkillBody, $pattern, ".glue-coding/references/")
 }

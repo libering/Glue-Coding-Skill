@@ -1,0 +1,40 @@
+# Changelog — Glue Coding Skill
+
+All notable iterations of `glue-coding` are documented in this file. Detailed per-iteration 7-axis scorecards and TDD baseline evidence live in [docs/iterations/iteration-log.md](./docs/iterations/iteration-log.md).
+
+## [3.0] - 2026-12-07
+- **BREAKING**: `glue-coding/SKILL.md` body rewritten English-only (1,564 → 845 words); the Chinese companion moved to `references/zh-CN.md` (includes the upstream 拼好码 superset framing).
+- Absorbed the upstream pin-hao-ma evolution: 5-rung Decision Ladder, Deviation Protocol (justified-exception procedure for self-builds), Machine Gates (AI cannot self-certify), supply-chain observability as a reuse precondition, and the no-SDK-leak-into-domain rule.
+- Merged the MUST/MUST NOT walls and the Output Checklist into a single 17-item observable checklist; added When NOT to Use and Common Mistakes sections.
+- New `references/mcp-integration.md` (rules-first: JSON Schema tool discipline, two-channel error contract, auth rules, `_meta` W3C trace propagation per MCP spec `2026-07-28`; code examples deferred to the next iteration).
+- Fixed the self-contradiction in `references/integration-patterns.md`: hand-rolled TS retry replaced with `p-retry`; the §3 rate limiter is now labeled "prefer a maintained library".
+- Installers and tests synced: 5 required references, frontmatter `metadata.version` bumped to `"3.0"`.
+- Iteration tooling: official `skill-creator` (Apache-2.0) installed as the 4th iteration tool at `.lingma/skills/skills/skill-creator/`.
+- Governance: legacy `handoverbook.md` replaced by this CHANGELOG plus `docs/iterations/iteration-log.md`.
+- Gate: **NEEDS WORK** (A4 = 3/5 — RED/GREEN pressure scenarios designed but unexecuted); version committed but not tagged/released.
+
+## [2.4] - 2026-08-01 / 2026-07-07
+- **Canonical Package Repair (2026-08-01)**: Migrated runtime skill to `glue-coding/SKILL.md`, moved runtime references under `glue-coding/references/`, updated `install.ps1` / `install.sh` for nested `<skills-directory>/glue-coding/` installs + `.glue-coding/references/`, and removed legacy root `skill.md` (**breaking change** for old root path consumers). Note: runtime discovery, cross-model, and behavior evaluations remain unexecuted outside structural/installer verification.
+- **Iteration Governance & Scoring (2026-07-07)**: Promoted `review` skill to `.lingma/skills/skills/review/`, installed `writing-skills` and `find-skills` tooling, and established the 7-axis rubric in `references/skill-iteration-rubric.md`.
+- **Exports & Anti-Duplicate Rules (2026-06-25)**: Prohibited duplicate/conflicting exports within a module scope and expanded required adapter exports to core functions/classes.
+
+## [2.3] - 2026-06-23
+- Added test isolation requirements eliminating module-level side effects via dependency injection.
+- Added explicit ESM / CommonJS compatibility verification requirements across code and test configs.
+
+## [2.2] - 2026-06-21
+- Enforced exporting schemas, types, and custom error classes from adapter modules.
+- Rewrote `references/integration-patterns.md` circuit breaker examples using `opossum` (TS) and `pybreaker` (Python).
+- Added deterministic SHA-256 idempotency key examples in `references/security-patterns.md`.
+- Updated `install.ps1` and `install.sh` to auto-install reference files.
+
+## [2.1] - 2026-06-21
+- Added explicit anti-patterns blocking timestamp/random idempotency keys, fire-and-forget async module init, unthrown custom error types, doc-only resilience, and <50-line unnecessary dependencies.
+- Required verifying test framework collection (Vitest/Jest/pytest).
+
+## [2.0] - 2026-06-18
+- Added Community Reputation Gate and Build vs. Buy matrix (`references/dependency-evaluation.md`), AI Transparency checklists, supply-chain lock/audit checks, and permissive-license restrictions (highlighting AGPL-3.0 Section 13 & FSF process-isolation caveats).
+- Recommended pairing with [Ponytail](https://github.com/DietrichGebert/ponytail).
+
+## [1.5] - 2026-06-14
+- Upgraded security and resilience guidance with distributed Redis idempotency, PII redaction, license isolation notes, jittered exponential backoff, OpenTelemetry trace propagation, and Redis sliding-window rate limiting.
