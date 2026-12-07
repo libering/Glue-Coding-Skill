@@ -31,7 +31,8 @@ Use this matrix to decide whether to write code yourself or adopt an external de
 
 | Scenario | Decision | Rationale |
 |----------|----------|-----------|
-| **Simple utility function** (string formatting, date parsing, array manipulation) | ✍️ **Build** — Use stdlib | A new dependency for trivial code adds supply chain risk with zero value. (为微小功能引入依赖只增加供应链风险。) |
+| **Simple utility function** (string formatting, date parsing, array manipulation) — *whose input domain the stdlib fully covers* | ✍️ **Build** — Use stdlib | Line count is a proxy, not the criterion: verify the stdlib handles the actual inputs (incl. non-ASCII/CJK for free text) before choosing Build. (行数只是代理指标：先验证 stdlib 覆盖实际输入域——自由文字含 CJK——再选自研。) |
+| **Data-coverage utility** (transliteration, slug generation for free text, locale/collation, encoding edge cases) | 📦 **Buy** — After reputation check | The hard part is the data tables, not the code; hand-rolling them is the over-engineering. (难点在数据表而非代码；手写才是过度工程。) |
 | **Well-defined standard protocol** (HTTP client, JWT parsing, UUID generation) | ✍️ **Build** — Use stdlib or platform built-in | Most languages have robust built-in support. (多数语言已有健壮的内建支持。) |
 | **Complex domain logic** (PDF rendering, OAuth2 flow, image processing, crypto) | 📦 **Buy** — After reputation check | Reimplementing these correctly is error-prone and a security risk. (重新实现这些逻辑容易出错且有安全风险。) |
 | **Industry standard / de-facto standard** (React, Express, FastAPI, Prisma) | 📦 **Buy** — Strong adoption signal | Battle-tested by millions of users; not adopting creates more risk. (经百万用户验证，不采用反而产生更多风险。) |

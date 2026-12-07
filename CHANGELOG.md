@@ -11,9 +11,10 @@ All notable iterations of `glue-coding` are documented in this file. Detailed pe
 - Installers and tests synced: 5 required references, frontmatter `metadata.version` bumped to `"3.0"`.
 - Iteration tooling: official `skill-creator` (Apache-2.0) installed as the 4th iteration tool at `.lingma/skills/skills/skill-creator/`.
 - Governance: legacy `handoverbook.md` replaced by this CHANGELOG plus `docs/iterations/iteration-log.md`.
+- TDD pressure evals executed (3 scenarios × RED/GREEN, 6 subagent runs): S2 decisive (RED hand-rolls retry/idempotency under authority pressure, GREEN fully compliant with dual breakers + deterministic keys + machine gates); S3 exposed the line-count proxy defect in the Build-vs-Buy boundary → REFACTOR: input-domain coverage qualifier, new "Data-coverage utility → Buy" row, and a machine-gate requirement that acceptance tests include input-domain hard cases.
 - Attribution: marked the methodology source ([tradecatlabs/vibe-coding-cn](https://gitlab.com/tradecatlabs/vibe-coding-cn), MIT) in `SKILL.md` frontmatter (`inspired-by`) and body lineage note, in `references/zh-CN.md`, and in `README.md`.
 - Distribution: listed on skills.sh; `npx skills add libering/glue-coding-skill` installs only `glue-coding` (internal iteration tools marked `metadata.internal`); README gained a Quick Install section + install badge.
-- Gate: **NEEDS WORK** (A4 = 3/5 — RED/GREEN pressure scenarios designed but unexecuted); version committed but not tagged/released.
+- Gate: **READY** (all 7 axes >= 4; A4 5/5 with RED/GREEN/REFACTOR evidence recorded in `docs/iterations/iteration-log.md`); tagged `v3.0`.
 
 ## [2.4] - 2026-08-01 / 2026-07-07
 - **Canonical Package Repair (2026-08-01)**: Migrated runtime skill to `glue-coding/SKILL.md`, moved runtime references under `glue-coding/references/`, updated `install.ps1` / `install.sh` for nested `<skills-directory>/glue-coding/` installs + `.glue-coding/references/`, and removed legacy root `skill.md` (**breaking change** for old root path consumers). Note: runtime discovery, cross-model, and behavior evaluations remain unexecuted outside structural/installer verification.

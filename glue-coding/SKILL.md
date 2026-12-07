@@ -29,7 +29,7 @@ Reuse mature, production-tested components; connect them with the thinnest safe 
 
 ## Decision Ladder (stop at the first workable rung)
 
-1. **Official / platform / de-facto-standard capability** — managed service or framework built-in
+1. **Official / platform / de-facto-standard capability** — managed service or framework built-in; workable only if it covers the actual input domain (for free-text processing incl. non-ASCII/CJK, verify coverage first)
 2. **Mature, maintained open-source library or stable hosted service** — must pass the reputation gate first (`references/dependency-evaluation.md`)
 3. **Configuration, plugin, or extension point** of something already adopted
 4. **Thin glue** — connect, orchestrate, adapt; business rules stay local
@@ -50,7 +50,7 @@ If a candidate's supply chain is not observable (no maintenance history, no secu
 
 ## Machine Gates
 
-AI cannot self-certify. Any rule that can be a check must be a check — convert acceptance criteria into tests (vitest / pytest), types, runtime schema validation, lint, CI, or scripts, and cite the command output. Never claim success from prose alone.
+AI cannot self-certify. Any rule that can be a check must be a check — convert acceptance criteria into tests (vitest / pytest), types, runtime schema validation, lint, CI, or scripts, and cite the command output. Never claim success from prose alone. Gates only prove what they test — acceptance tests must include the input domain's hard cases (e.g. CJK titles for free-text processing), not only the happy path.
 
 ## Output Checklist (single normative artifact — copy and tick before returning any code)
 
@@ -68,7 +68,7 @@ AI cannot self-certify. Any rule that can be a check must be a check — convert
 - [ ] **Unique exports** — schemas, type definitions, error classes, core functions from adapter modules
 - [ ] **No third-party types leaked** into the core domain model
 - [ ] **Permissive licenses only** (MIT / Apache-2.0 / BSD) by default; copyleft or source-available (GPL/AGPL/SSPL/BUSL/Elastic/FSL) requires explicit user sign-off before adoption
-- [ ] **Machine gates run** — tests collect and pass, lint clean; command output cited in the reply
+- [ ] **Machine gates run** — tests collect and pass (including input-domain hard cases, not just the happy path), lint clean; command output cited in the reply
 - [ ] **Deviation Protocol filled** if any core capability was self-built
 - [ ] **Zero modifications to upstream code** — libraries are immutable black boxes
 
@@ -81,6 +81,7 @@ AI cannot self-certify. Any rule that can be a check must be a check — convert
 | Timestamp-based idempotency passes tests, duplicates on prod retries | Deterministic key + durable store (`references/security-patterns.md`) |
 | GPL component "isolated" behind a process boundary | Isolation is not legal safety — get sign-off or pick permissive |
 | Prompt says "reuse libraries"; code still hand-rolls | Machine gate: CI grep for `setTimeout.*retry` and `Date.now()` idempotency keys |
+| "Under 50 lines, stdlib can do it" — then ASCII-only code silently drops CJK/free-text input | Line count is a proxy. Ask the input domain first: when the hard part is DATA (transliteration, locales, encodings), a maintained library is the default (rung 2); hand-rolling it is the over-engineering |
 
 ## References
 
