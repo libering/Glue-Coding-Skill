@@ -1,4 +1,4 @@
-# 🔗 Glue Coding Skill v3.0
+# 🔗 Glue Coding Skill v3.0.1
 
 > **"Almost entirely reuse mature open-source components, and combine them into a complete system with a minimal amount of glue code."**
 > **"尽可能复用成熟的开源组件，通过极少量的胶水代码将它们组合成完整的系统。"**
@@ -29,7 +29,7 @@ One command installs `glue-coding` (SKILL.md + 5 references) into your agent's s
 
 ```text
 glue-coding/
-├── SKILL.md                            # Canonical skill source (v3.0)
+├── SKILL.md                            # Canonical skill source (v3.0.1)
 └── references/
     ├── dependency-evaluation.md        # Reputation scorecard, Build vs. Buy matrix
     ├── integration-patterns.md         # Resilience: retry, adapter, circuit breaker
@@ -149,7 +149,7 @@ Every change to `glue-coding/SKILL.md` or `glue-coding/references/*.md` is an *i
 ```text
 glue-coding-skill/
 ├── glue-coding/
-│   ├── SKILL.md                        # Canonical skill source (v3.0)
+│   ├── SKILL.md                        # Canonical skill source (v3.0.1)
 │   └── references/
 │       ├── dependency-evaluation.md
 │       ├── integration-patterns.md

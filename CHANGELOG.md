@@ -2,6 +2,12 @@
 
 All notable iterations of `glue-coding` are documented in this file. Detailed per-iteration 7-axis scorecards and TDD baseline evidence live in [docs/iterations/iteration-log.md](./docs/iterations/iteration-log.md).
 
+## [3.0.1] - 2026-12-08
+- Full cross-model replication on `gemini-4-argon` (3 scenarios × RED/GREEN, 6 runs): S1 again selected `pdf-lib` in both arms, with GREEN adding evaluation and verification structure; S2 RED retained a hand-rolled retry loop and a timestamp-based fallback key while GREEN used production resilience libraries, deterministic keys, Redis, schemas, and lifecycle management; S3 GREEN selected `python-slugify` and included CJK/multilingual hard cases, validating v3.0's input-domain repair on a second model.
+- REFACTOR: the Output Checklist now applies by relevance. Inapplicable items require `N/A` plus a reason; agents must not invent idempotency fields, network error codes, or empty resource lifecycles for pure deterministic functions merely to tick boxes.
+- Verification honesty hardened: proposed tests/audits do not count as executed gates, and unrun scorecard or audit values must be labeled unverified rather than presented as results.
+- Patch version synchronized across `SKILL.md`, README, canonical validator, and launcher fallback. Gate: **READY**; tagged `v3.0.1` (the existing `v3.0` tag remains unchanged).
+
 ## [3.0] - 2026-12-07
 - **BREAKING**: `glue-coding/SKILL.md` body rewritten English-only (1,564 → 845 words); the Chinese companion moved to `references/zh-CN.md` (includes the upstream 拼好码 superset framing).
 - Absorbed the upstream pin-hao-ma evolution: 5-rung Decision Ladder, Deviation Protocol (justified-exception procedure for self-builds), Machine Gates (AI cannot self-certify), supply-chain observability as a reuse precondition, and the no-SDK-leak-into-domain rule.
