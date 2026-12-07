@@ -11,6 +11,7 @@ All notable iterations of `glue-coding` are documented in this file. Detailed pe
 - Installers and tests synced: 5 required references, frontmatter `metadata.version` bumped to `"3.0"`.
 - Iteration tooling: official `skill-creator` (Apache-2.0) installed as the 4th iteration tool at `.lingma/skills/skills/skill-creator/`.
 - Governance: legacy `handoverbook.md` replaced by this CHANGELOG plus `docs/iterations/iteration-log.md`.
+- Attribution: marked the methodology source ([tradecatlabs/vibe-coding-cn](https://gitlab.com/tradecatlabs/vibe-coding-cn), MIT) in `SKILL.md` frontmatter (`inspired-by`) and body lineage note, in `references/zh-CN.md`, and in `README.md`.
 - Gate: **NEEDS WORK** (A4 = 3/5 — RED/GREEN pressure scenarios designed but unexecuted); version committed but not tagged/released.
 
 ## [2.4] - 2026-08-01 / 2026-07-07

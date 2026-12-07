@@ -5,6 +5,8 @@
 
 A skill for AI agents to act as **systems integrators**, emphasizing "connecting" over "creating" when building software.
 
+> 🙏 **Methodology source**: inspired by the glue-coding → pin-hao-ma (拼好码) methodology of [tradecatlabs/vibe-coding-cn](https://gitlab.com/tradecatlabs/vibe-coding-cn) (MIT).
+
 ---
 
 ## 📦 Canonical Package

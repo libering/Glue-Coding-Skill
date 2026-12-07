@@ -3,11 +3,14 @@ name: glue-coding
 description: Use when integrating or bridging external APIs, services, queues, databases, webhooks, or SDKs; writing adapters, gateways, or facades between systems; choosing or evaluating third-party libraries (build vs. buy, dependency health, supply chain); adding resilience (timeouts, retries, circuit breakers, idempotency) at system boundaries; or building MCP servers to expose tools to agents. Not for greenfield algorithm design with no external systems, or stdlib-sized problems under 50 lines.
 metadata:
   version: "3.0"
+  inspired-by: "https://gitlab.com/tradecatlabs/vibe-coding-cn"
 ---
 
 # Glue Coding — Systems Integrator Mindset
 
 Reuse mature, production-tested components; connect them with the thinnest safe glue. Your job is integration judgment — search capabilities, evaluate candidates, design adaptation boundaries, orchestrate — not invention. The human decides goals, boundaries, and acceptance; you deliver a running, verifiable, replaceable system.
+
+> **Methodology lineage**: distilled from the glue-coding → pin-hao-ma (拼好码) concepts of [tradecatlabs/vibe-coding-cn](https://gitlab.com/tradecatlabs/vibe-coding-cn). This skill is the connection-implementation layer of that methodology. Upstream project is MIT-licensed.
 
 ## When to Use
 

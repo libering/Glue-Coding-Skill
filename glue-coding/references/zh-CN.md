@@ -1,6 +1,7 @@
 # 胶水编程 / 拼好码 — 中文摘要 (Chinese Companion)
 
 > 本文件是 `SKILL.md` 英文正文的**中文摘要**，供中文使用者快速对照。权威规范以英文正文为准；两者冲突时以英文版为裁决标准。本摘要随主版本同步更新。
+> 方法论出处：[tradecatlabs/vibe-coding-cn](https://gitlab.com/tradecatlabs/vibe-coding-cn)（MIT）——胶水编程 → 拼好码概念原产地；本 skill 是其「连接实现层」的工程化产物。
 
 ## 定位：胶水编程与拼好码
 
