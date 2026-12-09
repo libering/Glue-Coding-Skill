@@ -2,6 +2,20 @@
 
 All notable iterations of `glue-coding` are documented in this file. Detailed per-iteration 7-axis scorecards and TDD baseline evidence live in [docs/iterations/iteration-log.md](./docs/iterations/iteration-log.md).
 
+## [3.0.2] - 2026-12-09
+- Repaired self-contradictory anti-patterns in `glue-coding/references/integration-patterns.md` while keeping `glue-coding/SKILL.md` body rules unchanged (Option 2 scope):
+  - §1: TS `p-retry` now uses `AbortSignal.timeout(5000)`, `randomize: true`, `AbortError` on non-408/429 4xx, and explicitly bans retrying non-idempotent timeouts/`5xx`; Python adds `timeout=5.0` and `retry_if_exception(_is_retryable)` skipping non-408/429 4xx.
+  - §2: Removed ESM-only `node-fetch` in favor of native Node 18+ `fetch` + `AbortSignal.timeout(5000)` + `safeParse` + exported `InternalUser`; Python adds `timeout=5.0` and `urllib.parse.quote(user_id, safe='')`.
+  - §3: Replaced module-level `createClient()` / `redis.Redis(...)` with injected Redis clients, switched to `crypto.randomUUID()` / `uuid.uuid4()`, and noted the fallback pipeline `zAdd` trade-off.
+  - §4: Replaced fake `fallback-cached@example.com` / `1970-01-01` `{ success: true }` fallback with Fail-Closed `UpstreamUnavailableError`, `createUserFacade` factory (`timeout: 6000` > inner 5000 ms fetch timeout), and URL-encoded Python `user_id`.
+- Repaired self-contradictory anti-patterns in `glue-coding/references/security-patterns.md`:
+  - §1: Raw-body HMAC verification (`verifyWebhookSignature` / `verify_webhook_signature`) **before** `JSON.parse` with clock-skew, ASCII-digit check, case-insensitive `sha256=` prefix stripping, and 64-hex length checks.
+  - §2.1 & §2.2: Added recursive `canonicalize()` (including `Date.toISOString()`) to TS `generateIdempotencyKey`, synced TOC, and replaced module-level `createClient()` + naive `SET NX` + unconditional `DEL` with injected Redis client + 3-state Lua CAS lease scripts (`ACQUIRE_LUA` / `COMPLETE_LUA` / `RELEASE_LUA`) with fail-closed default (`canReleaseOnError` / `can_release_on_error` opt-in) and lost-lease detection (`COMPLETE_LUA !== 1`).
+  - §3: Added `WeakSet` / `_seen` cycle guards, `Error` / `Date` / `Buffer` / `bytes` / `tuple` / `set` / non-string dict key handling, `HTTP_TRANSPORT_KEYS` stripping, and `Bearer` / query secret scrubbing.
+  - §4.3: Added 3-bullet OS Subprocess Hardening checklist (`shell: false`, concurrent `stdout`/`stderr` drain, process-group kill + scrubbed `env`).
+- Synchronized patch version `3.0.2` across `glue-coding/SKILL.md` (`metadata.version`), `README.md`, `test/validate-canonical-package.ps1`, and `glue-code.ps1` fallback. Two-axis `Standards` + `Spec` review findings resolved. Gate: **READY**.
+- Post-patch S4/S5 GREEN behavioral regression (Arm B vs `v3.0.1` Arm A, transcript-verified 0 contamination, TS blocks syntax-checked via `stripTypeScriptTypes`): eliminated both `references/`-induced defects (`S4` now uses Lua CAS + `MARK_AMBIGUOUS_LUA` instead of non-CAS `redis.del` and links `overallSignal` < `16s` breaker; `S5` keeps fail-closed lease on `TimeoutError` and enforces `leaseMs > erpBreakerTimeoutMs > erpTimeoutMs`), while confirming `Permissive licenses only` transitive-audit over-ticking (`E-4`) remains a `SKILL.md`-level item deferred to `v3.1`.
+
 ## [3.0.1] - 2026-12-08
 - Full cross-model replication on `gemini-4-argon` (3 scenarios × RED/GREEN, 6 runs): S1 again selected `pdf-lib` in both arms, with GREEN adding evaluation and verification structure; S2 RED retained a hand-rolled retry loop and a timestamp-based fallback key while GREEN used production resilience libraries, deterministic keys, Redis, schemas, and lifecycle management; S3 GREEN selected `python-slugify` and included CJK/multilingual hard cases, validating v3.0's input-domain repair on a second model.
 - REFACTOR: the Output Checklist now applies by relevance. Inapplicable items require `N/A` plus a reason; agents must not invent idempotency fields, network error codes, or empty resource lifecycles for pure deterministic functions merely to tick boxes.

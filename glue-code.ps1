@@ -35,7 +35,7 @@ Examples:
 
         'version' {
             $skillPath = Join-Path $RepoRoot 'glue-coding\SKILL.md'
-            $version = '3.0.1'
+            $version = '3.0.2'
             if (Test-Path $skillPath) {
                 $raw = Get-Content $skillPath -Raw
                 if ($raw -match 'version\s*:\s*"([^"]+)"') { $version = $Matches[1] }

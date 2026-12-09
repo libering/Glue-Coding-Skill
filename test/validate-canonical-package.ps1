@@ -115,8 +115,8 @@ function Test-CanonicalFrontmatter {
         Add-ValidationFailure "Frontmatter description must be non-empty and begin with 'Use when'."
     }
 
-    if ((Get-MetadataVersion -Lines $frontmatter.Lines) -cne '3.0.1') {
-        Add-ValidationFailure "Frontmatter metadata version must equal '3.0.1'."
+    if ((Get-MetadataVersion -Lines $frontmatter.Lines) -cne '3.0.2') {
+        Add-ValidationFailure "Frontmatter metadata version must equal '3.0.2'."
     }
 }
 
