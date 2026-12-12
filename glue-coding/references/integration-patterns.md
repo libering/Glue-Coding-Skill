@@ -15,8 +15,8 @@ When writing glue code, always assume the external system will fail, timeout, re
 ---
 
 ## 1. Retry with Exponential Backoff & Jitter (带指数退避与随机抖动的重试)
-Never fail on the first transient error. Never retry without a delay. Add randomized jitter to prevent Thundering Herd (惊群效应).
-永远不要在第一次遇到瞬时错误时就彻底失败。永远不要无延迟地重试。加入随机抖动 (Jitter) 以防止并发重试风暴。
+For safe reads or idempotent operations, never fail on the first transient error, never retry without a delay, and add randomized jitter to prevent Thundering Herd (惊群效应).
+对安全读或幂等操作，永远不要在第一次遇到瞬时错误时就彻底失败，永远不要无延迟地重试，加入随机抖动 (Jitter) 以防止并发重试风暴。
 
 ### TypeScript (using `p-retry`)
 ```typescript
@@ -99,18 +99,29 @@ export class AdapterValidationError extends Error {
   readonly code = 'VALIDATION_FAILED';
 }
 
-export async function adaptAndFetchUser(userId: string): Promise<InternalUser> {
+export class AdapterHttpError extends Error {
+  readonly statusCode: number;
+  constructor(statusCode: number) {
+    super(`Fetch failed: HTTP ${statusCode}`);
+    this.statusCode = statusCode;
+  }
+}
+
+export async function adaptAndFetchUser(userId: string, signal?: AbortSignal): Promise<InternalUser> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 
   // Inject OpenTelemetry Trace Context (w3c traceparent) into outgoing headers
   propagation.inject(context.active(), headers);
 
+  const timeoutSignal = AbortSignal.timeout(5000);
+  const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+
   // Use Node 18+ built-in fetch (avoid ESM-only node-fetch in CJS projects)
   const response = await fetch(`https://api.upstream.com/users/${encodeURIComponent(userId)}`, {
     headers,
-    signal: AbortSignal.timeout(5000),
+    signal: combinedSignal,
   });
-  if (!response.ok) throw new Error(`Fetch failed: HTTP ${response.status}`);
+  if (!response.ok) throw new AdapterHttpError(response.status);
 
   const rawData: unknown = await response.json();
   const upstream = UpstreamSchema.safeParse(rawData);
@@ -223,7 +234,12 @@ When an upstream service is down, fail fast rather than hanging the system. Use 
 ### TypeScript (using `opossum`)
 ```typescript
 import CircuitBreaker from 'opossum';
-import { adaptAndFetchUser, type InternalUser } from './user-adapter';
+import {
+  adaptAndFetchUser,
+  AdapterHttpError,
+  AdapterValidationError,
+  type InternalUser,
+} from './user-adapter';
 
 export class UpstreamUnavailableError extends Error {
   readonly code = 'UPSTREAM_UNAVAILABLE';
@@ -234,12 +250,21 @@ export function createUserFacade(fetcher = adaptAndFetchUser) {
     timeout: 6000, // Strictly > inner 5000ms fetch timeout to avoid inner/outer timeout races
     errorThresholdPercentage: 50,
     resetTimeout: 10000,
+    // Exclude caller aborts, validation failures, and non-408/429 4xx from tripping the breaker
+    errorFilter: (err: unknown) =>
+      err instanceof AdapterValidationError ||
+      (err instanceof AdapterHttpError &&
+        err.statusCode >= 400 &&
+        err.statusCode < 500 &&
+        err.statusCode !== 408 &&
+        err.statusCode !== 429) ||
+      (err instanceof Error && err.name === 'AbortError'),
   });
 
   return {
-    async fetchUser(userId: string): Promise<InternalUser> {
+    async fetchUser(userId: string, signal?: AbortSignal): Promise<InternalUser> {
       try {
-        return await breaker.fire(userId);
+        return await breaker.fire(userId, signal);
       } catch (error) {
         if (CircuitBreaker.isOurError(error)) {
           throw new UpstreamUnavailableError('User service circuit breaker is open', { cause: error });
@@ -264,27 +289,39 @@ from pydantic import BaseModel
 class UpstreamUnavailableError(RuntimeError):
     pass
 
+class AdapterClientError(RuntimeError):
+    pass
+
 class GraphQLUser(BaseModel):
     id: str
     email: str
     created_at: str
 
-api_breaker = pybreaker.CircuitBreaker(fail_max=5, reset_timeout=30)
+def create_user_facade(fail_max: int = 5, reset_timeout: int = 30):
+    breaker = pybreaker.CircuitBreaker(
+        fail_max=fail_max,
+        reset_timeout=reset_timeout,
+        exclude=[AdapterClientError],
+    )
 
-@api_breaker
-def fetch_upstream_user_raw(user_id: str) -> dict:
-    response = requests.get(f"https://api.upstream.com/users/{quote(user_id, safe='')}", timeout=5.0)
-    response.raise_for_status()
-    return response.json()
+    @breaker
+    def fetch_upstream_user_raw(user_id: str) -> dict:
+        response = requests.get(f"https://api.upstream.com/users/{quote(user_id, safe='')}", timeout=5.0)
+        if 400 <= response.status_code < 500 and response.status_code not in (408, 429):
+            raise AdapterClientError(f"Non-tripping HTTP {response.status_code}")
+        response.raise_for_status()
+        return response.json()
 
-def secure_facade(user_id: str) -> GraphQLUser:
-    try:
-        raw_data = fetch_upstream_user_raw(user_id)
-        return GraphQLUser(
-            id=str(raw_data["user_id"]),
-            email=raw_data["email_address"],
-            created_at=raw_data["created_at"],
-        )
-    except pybreaker.CircuitBreakerError as exc:
-        raise UpstreamUnavailableError("Upstream circuit breaker is OPEN") from exc
+    def secure_facade(user_id: str) -> GraphQLUser:
+        try:
+            raw_data = fetch_upstream_user_raw(user_id)
+            return GraphQLUser(
+                id=str(raw_data["user_id"]),
+                email=raw_data["email_address"],
+                created_at=raw_data["created_at"],
+            )
+        except pybreaker.CircuitBreakerError as exc:
+            raise UpstreamUnavailableError("Upstream circuit breaker is OPEN") from exc
+
+    return secure_facade
 ```
