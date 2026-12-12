@@ -2,7 +2,7 @@
 name: glue-coding
 description: Use when integrating or bridging external APIs, services, queues, databases, webhooks, or SDKs; writing adapters, gateways, or facades between systems; choosing or evaluating third-party libraries (build vs. buy, dependency health, supply chain); adding resilience (timeouts, retries, circuit breakers, idempotency) at system boundaries; or building MCP servers to expose tools to agents. Not for greenfield algorithm design with no external systems, or stdlib-sized problems under 50 lines.
 metadata:
-  version: "3.1"
+  version: "3.1.1"
   inspired-by: "https://gitlab.com/tradecatlabs/vibe-coding-cn"
 ---
 

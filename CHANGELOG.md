@@ -2,6 +2,14 @@
 
 All notable iterations of `glue-coding` are documented in this file. Detailed per-iteration 7-axis scorecards and TDD baseline evidence live in [docs/iterations/iteration-log.md](./docs/iterations/iteration-log.md).
 
+## [3.1.1] - 2026-12-12
+- Upgraded `glue-coding/references/mcp-integration.md` from rules-first to runnable TypeScript and Python patterns while keeping `glue-coding/SKILL.md` body rules unchanged:
+  - Added §8.1 TypeScript (`@modelcontextprotocol/server` v2 + Zod 4): dependency-injected `createAdapterMcpServer` factory, strict schema (`"additionalProperties": false` via `DeployInputSchema` & strict `DeployOutputSchema` passed directly without `.shape`), `outputSchema`/`structuredContent`, SDK v2 `ctx.mcpReq._meta` / `signal` handling, fail-closed `try/catch` permission enforcement, actionable `isError: true` + `correlationId` on write timeout without stack/path leaks, and `StdioServerTransport` stderr logging + `SIGINT`/`SIGTERM` cleanup.
+  - Added §8.2 TypeScript remote Streamable HTTP guard (`validateRemoteMcpRequest` enforcing `Origin` allowlist `403`, missing/mismatched `MCP-Protocol-Version` & `Mcp-Method` JSON-RPC `-32020` `HeaderMismatch` `400`, fail-closed audience-bound Bearer verification `401` + `WWW-Authenticate: Bearer resource_metadata=...`, stateless JSON `enableJsonResponse: true` note) and cycle-safe `hashToolDefinition` over `ToolDefinitionSnapshot`.
+  - Added §8.3 Python (`FastMCP` + Pydantic v2): `create_adapter_mcp_server` factory, `ConfigDict(extra="forbid")` on `DeployInput`/`DeployOutput`, `ToolAnnotations`, `RequestParams.Meta`-compatible `_extract_trace_meta`, fail-closed `check_permission` + masked `ToolError` + `correlation_id` timeout logging to `stderr`, `BaseModel`-aware `hash_tool_definition` over `ToolDefinitionSnapshot`, and stateless JSON `streamable-http` entrypoint (`stateless_http=True, json_response=True`).
+  - Added automated boundary test gates in §7; resolved all two-axis `Standards` + `Spec` review findings and verified syntax + isolated runtime assertions across TS and Python.
+- Synchronized patch version `3.1.1` across `glue-coding/SKILL.md` (`metadata.version`), `README.md`, `test/validate-canonical-package.ps1`, and `glue-code.ps1` fallback. Gate: **READY**.
+
 ## [3.1] - 2026-12-09
 - Closed `E-1` through `E-4` structural gaps in `glue-coding/SKILL.md` and synchronized `glue-coding/references/zh-CN.md`:
   - **Rung 0 (Host Manifest & Runtime Audit, `E-3`)**: Added Rung 0 before Rung 1–2 so agents inspect `package.json` / `pyproject.toml` (`CJS`/`ESM`, runtime version, installed stack) and reuse compatible host libraries (`valibot`, `undici`, `cockatiel`, `pino`, Node native `fetch`) before adding packages.
