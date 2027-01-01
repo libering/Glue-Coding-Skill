@@ -1,0 +1,10 @@
+# field-usage / .gitignore
+
+# 原始 JSONL 紀錄（半敏感：含 session_id 與使用者評分），不進 Git
+raw/
+
+# reports/ 僅存放欄位定義或已去識別化的彙整報告，可進版本控制。
+
+# 本機暫存
+*.tmp
+*.log
