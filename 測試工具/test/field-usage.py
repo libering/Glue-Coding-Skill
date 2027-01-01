@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1] / "docs/evals/field-usage"
+ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/query-opencode-db.ps1"
 
 

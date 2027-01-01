@@ -4,6 +4,23 @@
 - **版本**：PRD v0.1，2026-12-31；2027-01-01 修訂
 - **狀態**：已完成本機唯讀試跑，待分類模板部署與實際使用驗證
 
+## 工具目錄
+
+所有測試工具集中在 repo 的 `測試工具/`。下文的相對路徑和執行指令均以此目錄為起點。
+
+```text
+測試工具/
+├── .gitignore
+├── PRD.md
+├── prompts/
+│   ├── heat-swap-rule.md
+│   └── session-end-recording.md
+├── scripts/query-opencode-db.ps1
+├── test/field-usage.py
+├── reports/                       # 欄位定義及去識別化報表
+└── raw/                           # 本機範例及原始紀錄，不進 Git
+```
+
 ## 1. 目標
 
 觀察 `glue-coding` 在真實開發中的效率與副作用。開發者可以在每個工作階段拒載。
@@ -44,7 +61,7 @@
 `scripts/query-opencode-db.ps1` 使用 PowerShell 7 和 Python 3 內建的 SQLite（需支援 JSON 函式）。
 預設資料來源是使用者主目錄下的 `.local/share/opencode/opencode.db`。可用 `-DbPath` 指定其他本機檔案。
 
-從 `docs/evals/field-usage/` 執行：
+從 `測試工具/` 執行：
 
 ```powershell
 pwsh -NoProfile -File ./scripts/query-opencode-db.ps1
@@ -80,7 +97,7 @@ pwsh -NoProfile -File ./scripts/query-opencode-db.ps1
 
 | 資料 | 放置處 | Git |
 |---|---|---|
-| PRD、提示詞、被動腳本 | 此目錄及 `prompts/`、`scripts/` | 可提交 |
+| PRD、提示詞、被動腳本、回歸測試 | 此目錄及 `prompts/`、`scripts/`、`test/` | 可提交 |
 | 原始 JSONL 及本機範例 | `raw/` | 整個目錄排除 |
 | 欄位定義與去識別化彙整 | `reports/` | 審查後可提交 |
 
@@ -88,7 +105,7 @@ pwsh -NoProfile -File ./scripts/query-opencode-db.ps1
 
 - [ ] 預覽同步目標，套用後確認分類標記及載入、拒載行為。
 - [x] 腳本能唯讀查詢並產出 Markdown。限制輸出的環境只驗證欄位與型別。
-- [x] 合成資料涵蓋跨專案、重複載入、誤判、失敗及空資料。從 repo 根目錄執行 `python -I -B test/field-usage.py`。
+- [x] 合成資料涵蓋跨專案、重複載入、誤判、失敗及空資料。從 `測試工具/` 執行 `python -I -B test/field-usage.py`。
 - [x] 範例單行可解析、欄位齊全。Git 排除 `raw/`，允許審查後提交 `reports/`。
 - [ ] 累積至少 10 個確認載入的工作階段後再討論正式彙整。
 
